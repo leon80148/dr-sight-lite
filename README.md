@@ -1,0 +1,79 @@
+# Dr Sight Lite｜純 CPU 輕量眼底影像 AI 輔助判讀工具
+
+上傳單眼或雙眼（OD + OS）眼底照片，**不需要顯示卡、不需要 Ollama、全程本機離線**，在一般電腦純 CPU 上約 **2～3 秒**即可完成：
+
+* **簡短臨床 `Impression`（初步印象）**：一目了然列出 DR 分級、黃斑水腫 (DME) 風險、霧化／無法分級提醒與主要非 DR 線索。
+* **四類疑似病灶標註與重點放大圖**：自動圈選棉絮斑（CWS）、硬性滲出物（EX）、出血（HE）、微血管瘤（MA），搭配視神經盤與黃斑定位標出解剖位置，並產生局部放大對照圖（`focus_crops.png`）。
+* **可列印 A4 臨床報告（PDF / Markdown / JSON / ZIP）**：支援單眼與**雙眼合併報告（OD + OS）**，第一頁即並列摘要、病灶分佈與原圖／標註圖對照，並附可勾選醫師覆核簽核欄。
+
+> **免責聲明**：本工具為**研究與教育測試版**，**不是**已核准醫療器材（TFDA / FDA）。所有輸出結果僅供醫師參考覆核，不可單獨作為臨床診斷或治療依據。
+
+---
+
+## 快速安裝與啟動
+
+### 方式一：Windows 一鍵安裝包（最推薦，免敲指令）
+1. 確認電腦已安裝 Python 3.10～3.12（或 `uv`）。
+2. 雙擊 **`install.bat`**（或於 PowerShell 執行 `.\install.ps1`）——僅安裝純 CPU 輕量套件（免裝 PyTorch 與 CUDA，約 1 分鐘完成）。
+3. 確認 4 顆 `.onnx` 模型檔位於 `models/onnx/`（若從 GitHub 下載純程式碼版，請依提示執行 `scripts/download_models.py` 補齊模型檔）。
+4. 雙擊 **`start.bat`**（或執行 `.\start.ps1`），瀏覽器將自動開啟 <http://127.0.0.1:8765>。
+5. 停止服務：執行 `.\stop.ps1`。
+
+> 若要開給診所同一區網的其他電腦或平板使用，可在 PowerShell 執行：`.\start.ps1 -Lan`（監聽 `0.0.0.0:8765`）。
+
+### 方式二：跨平台 Python 安裝（Windows / macOS / Linux）
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate  |  macOS/Linux: source .venv/bin/activate
+pip install -e .
+dr-sight-lite --open
+```
+
+---
+
+## 模型表現速覽
+
+詳細訓練材料、技術原理與完整限制請見 **[MODEL_CARD.md](MODEL_CARD.md)**。
+
+* **整套大小**：4 顆 ONNX 模型合計約 **425 MB**（純 CPU 推論總耗時約 **0.8 秒**，含 PDF 匯出約 **2～3 秒**）。
+* **需轉診 DR (≥Grade 2) 實測 AUC**：
+  * 公開獨立驗證集（APTOS + Messidor-2 + IDRiD，n=976）：**AUC `0.983`**（QWK `0.905`）
+  * EyePACS 跨來源驗證（n=1,517）：**AUC `0.939`**
+  * 實拍眼底機 60 例雙眼科專科醫師盲測：**AUC `0.928` ～ `0.974`**（雙醫師共識案例 **`0.986`**）
+* **多疾病篩檢（ODIR-5K + RFMiD + REFUGE，n=2,633）**：**Macro AUC `0.930`**（高度近視 `0.996`、白內障／霧化 `0.974`、青光眼 `0.934`、AMD `0.915`）。
+
+---
+
+## 本機隱私與 API
+
+* **100% 離線執行**：程式啟動即強制 `HF_HUB_OFFLINE=1`、停用 Gradio 遙測，不會上傳任何病患照片。
+* **內建 HTTP API**（方便串接院內系統或 ComfyUI）：
+  * `GET /health`、`GET /ready`
+  * `POST /api/analyze`（單眼分析）
+  * `POST /api/analyze_bilateral`（雙眼合併報告）
+  * `GET /docs`（FastAPI 互動文件）
+
+---
+
+## 授權說明
+
+* **程式碼框架**：採 **MIT License**（見 [LICENSE](LICENSE)）。
+* **ONNX 模型權重**：
+  * `lesions_seg.onnx`：MIT（衍生自 `ClementP/fundus-lesions-segmentation-unet_seresnext50_32x4d`）
+  * `anatomy_loc.onnx`：CC BY 4.0（訓練資料來源：IDRiD）
+  * `dr_grader.onnx`、`multidisease.onnx`：**僅限非商業研究與教育用途**（訓練資料含 APTOS 2019、Messidor-2、EyePACS、ODIR-5K、REFUGE、IDRiD、RFMiD）。
+
+---
+
+## 致謝
+
+特別感謝 **台全診所 王聖文醫師** 以及 **為恭紀念醫院 林俊賢醫師** 協助進行臨床盲測覆核與模型校正判讀。
+
+---
+
+## ⚠️ 重要警語
+
+**本模型與軟體僅供研究和實驗使用，並非核准之醫療器材，絕不可作為臨床診斷、分級或治療決策之單一依據。**
+
+實際眼底影像判讀受到許多臨床與技術因素影響，包含但不限於：**照片品質（對焦清晰度、曝光、反光與屈光介質混濁）、拍照廣度（視野範圍與未拍攝到之周邊視網膜）、拍照技術、不同廠牌眼底機色調差異、雷射後疤痕及病人配合度**等等。所有 AI 輸出結果（分級建議、病灶標記與初步印象）皆須由合格眼科或臨床醫師結合完整檢查資料親自覆核。
+

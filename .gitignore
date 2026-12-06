@@ -1,0 +1,17 @@
+.venv/
+outputs/
+runtime/
+datasets/
+photo/
+tmp/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+*.egg-info/
+dist/
+build/
+# Large ONNX weights (~425 MB) should be hosted on Hugging Face or GitHub Releases rather than committed into Git.
+models/onnx/*.onnx
+models/lesions/
+models/fundus-r1-3b/

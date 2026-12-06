@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dr-sight-lite"
+version = "1.0.0"
+description = "Lightweight pure-CPU ONNX retinal fundus AI screening, lesion annotation, and A4 clinical reporting tool."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn>=0.30,<1.0",
+    "python-multipart>=0.0.9",
+    "gradio>=5.0,<6.0",
+    "onnxruntime>=1.19",
+    "opencv-python-headless>=4.9",
+    "numpy>=1.26,<3.0",
+    "pillow>=10.0",
+    "pydicom>=2.4",
+    "reportlab>=4.2",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pypdf>=5.0", "httpx>=0.27", "ruff>=0.6"]
+
+[project.scripts]
+dr-sight-lite = "sight.cli:main"
+
+[tool.setuptools]
+py-modules = ["app"]
+packages = ["sight"]
+
+[tool.ruff]
+line-length = 140
+
+[tool.ruff.lint]
+select = ["E", "F"]
+ignore = ["E501"]

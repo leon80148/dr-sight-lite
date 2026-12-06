@@ -1,0 +1,74 @@
+{
+  "version": "onnx-suite-v2.2-dual-doc-calibrated",
+  "updated_at": "2026-12-06",
+  "license_notice": "Code: MIT. Model weights: lesions_seg.onnx (MIT), anatomy_loc.onnx (CC BY 4.0), dr_grader.onnx & multidisease.onnx (Non-Commercial Research & Educational Use Only). Not a certified medical device.",
+  "lesions_seg": {
+    "file": "lesions_seg.onnx",
+    "size_mb": 131.63,
+    "input_size": 1024,
+    "cpu_ms": 641.0,
+    "architecture": "UNet + SE-ResNeXt50",
+    "source": "ClementP/fundus-lesions-segmentation-unet_seresnext50_32x4d",
+    "license": "MIT"
+  },
+  "anatomy_loc": {
+    "file": "anatomy_loc.onnx",
+    "size_mb": 81.19,
+    "input_size": 384,
+    "cpu_ms": 21.0,
+    "architecture": "ResNet34",
+    "datasets": ["IDRiD C. Localization"],
+    "val_mean_norm_euclidean_error": 0.0199,
+    "val_idrid_od_error": 0.0137,
+    "val_idrid_macula_error": 0.0262,
+    "license": "CC BY 4.0"
+  },
+  "dr_grader": {
+    "file": "dr_grader.onnx",
+    "size_mb": 106.23,
+    "input_size": 512,
+    "cpu_ms": 78.3,
+    "architecture": "ConvNeXt-Tiny",
+    "datasets": ["APTOS 2019", "Messidor-2", "IDRiD", "EyePACS (balanced)"],
+    "val_qwk": 0.9046,
+    "val_accuracy": 0.8238,
+    "val_referable_dr_auc": 0.9829,
+    "val_eyepacs_qwk": 0.8162,
+    "val_eyepacs_referable_auc": 0.9394,
+    "clinic_calibration": {
+      "basis": "60-case dual-ophthalmologist blind review calibration; independent external validation recommended",
+      "class_multipliers": [1.2, 0.9, 1.0, 0.9, 0.85],
+      "ungradable_c_threshold": 0.8
+    },
+    "license": "Non-Commercial Research & Educational Use Only"
+  },
+  "multidisease": {
+    "file": "multidisease.onnx",
+    "size_mb": 106.23,
+    "input_size": 384,
+    "cpu_ms": 41.7,
+    "architecture": "ConvNeXt-Tiny",
+    "datasets": ["ODIR-5K", "RFMiD", "REFUGE"],
+    "val_macro_auc": 0.9303,
+    "val_per_class_auc": {
+      "D": 0.9461,
+      "G": 0.9335,
+      "C": 0.9742,
+      "A": 0.9148,
+      "H": 0.8906,
+      "M": 0.9955,
+      "O": 0.8571
+    },
+    "thresholds": {
+      "D": 0.7,
+      "G": 0.4,
+      "C": 0.55,
+      "A": 0.4,
+      "H": 0.35,
+      "M": 0.4,
+      "O": 0.99
+    },
+    "disabled_classes": ["O"],
+    "license": "Non-Commercial Research & Educational Use Only"
+  }
+}
