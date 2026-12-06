@@ -12,16 +12,20 @@
 
 ## 快速安裝與啟動
 
-### 方式一：Windows 一鍵安裝包（最推薦，免敲指令）
+### 方式一：Windows 獨立安裝檔（最簡單，**免裝 Python、免連網、內含全部模型**）
+1. 至 [GitHub Releases](https://github.com/leon80148/dr-sight-lite/releases) 下載 **`DrSightLite-1.0.0-Windows-Setup.exe`**（或免安裝版 `DrSightLite-1.0.0-Windows-Portable.zip`）。
+2. 雙擊執行安裝精靈（免系統管理員權限，自動安裝至個人程式資料夾並建立桌面捷徑）。
+3. 點擊桌面 **`Dr Sight Lite`** 捷徑即自動在背景啟動並開啟瀏覽器 <http://127.0.0.1:8765>（開始功能表亦提供「區網分享模式 LAN」與「停止 Dr Sight Lite」捷徑）。
+
+### 方式二：從原始碼一鍵安裝（Windows 開發／自訂環境）
 1. 確認電腦已安裝 Python 3.10～3.12（或 `uv`）。
 2. 雙擊 **`install.bat`**（或於 PowerShell 執行 `.\install.ps1`）——僅安裝純 CPU 輕量套件（免裝 PyTorch 與 CUDA，約 1 分鐘完成）。
-3. 確認 4 顆 `.onnx` 模型檔位於 `models/onnx/`（若從 GitHub 下載純程式碼版，請依提示執行 `scripts/download_models.py` 補齊模型檔）。
-4. 雙擊 **`start.bat`**（或執行 `.\start.ps1`），瀏覽器將自動開啟 <http://127.0.0.1:8765>。
-5. 停止服務：執行 `.\stop.ps1`。
+3. 確認 4 顆 `.onnx` 模型檔位於 `models/onnx/`（可執行 `.venv\Scripts\python.exe scripts\download_models.py` 下載）。
+4. 雙擊 **`start.bat`**（或執行 `.\start.ps1`），瀏覽器將自動開啟 <http://127.0.0.1:8765>；停止服務執行 `.\stop.ps1`。
 
-> 若要開給診所同一區網的其他電腦或平板使用，可在 PowerShell 執行：`.\start.ps1 -Lan`（監聽 `0.0.0.0:8765`）。
+> 若要自行重新編譯獨立 Windows 安裝檔（`Setup.exe`＋免安裝版 ZIP），在已安裝 Inno Setup 6 與 `uv` 的電腦執行 `.\build_installer.ps1` 即可。
 
-### 方式二：跨平台 Python 安裝（Windows / macOS / Linux）
+### 方式三：跨平台 Python 安裝（Windows / macOS / Linux）
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate  |  macOS/Linux: source .venv/bin/activate

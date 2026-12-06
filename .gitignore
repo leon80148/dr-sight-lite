@@ -11,6 +11,8 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+build_cache/
+build_stage/
 # Large ONNX weights (~425 MB) should be hosted on Hugging Face or GitHub Releases rather than committed into Git.
 models/onnx/*.onnx
 models/lesions/
