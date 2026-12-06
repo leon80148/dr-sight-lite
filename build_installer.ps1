@@ -134,7 +134,7 @@ Set fso = CreateObject("Scripting.FileSystemObject")
 dir = fso.GetParentFolderName(WScript.ScriptFullName)
 Set sh = CreateObject("WScript.Shell")
 sh.Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File """ & dir & "\Stop_DrSightLite.ps1""", 0, True
-MsgBox "Dr Sight Lite 已停止執行。", 64, "Dr Sight Lite"
+MsgBox "Dr Sight Lite｜糖眼醫助 已停止執行。", 64, "Dr Sight Lite｜糖眼醫助"
 '@ | Set-Content -LiteralPath (Join-Path $stageDir 'Stop_DrSightLite.vbs') -Encoding Unicode
 
 @'

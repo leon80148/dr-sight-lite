@@ -386,16 +386,16 @@ footer {display: none !important;}
 """
 
 with gr.Blocks(
-    title="Dr Sight Lite｜眼底影像輔助判讀",
+    title="Dr Sight Lite｜糖眼醫助",
     theme=gr.themes.Soft(primary_hue="teal", neutral_hue="slate"),
     css=css,
     analytics_enabled=False,
 ) as demo:
     gr.HTML(
         '<div class="cl-topbar">'
-        '<div><span class="cl-brand">Dr Sight Lite 眼底影像輔助判讀</span>'
-        '<span class="cl-brand-sub">純 CPU 輕量本地分析・上傳單眼或雙眼快速產出 Impression 與 A4 報告</span></div>'
-        '<span class="cl-notice">研究測試版・非核准醫材・待醫師覆核</span>'
+        '<div><span class="cl-brand">Dr Sight Lite｜糖眼醫助</span>'
+        '<span class="cl-brand-sub">純 CPU 輕量本地眼底輔助・上傳單眼或雙眼快速產出 Impression 與 A4 報告</span></div>'
+        '<span class="cl-notice">研究與實驗使用・非核准醫材・待醫師覆核</span>'
         '</div>'
     )
 
