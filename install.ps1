@@ -37,8 +37,14 @@ foreach ($f in $required) {
     }
 }
 if ($missing.Count -gt 0) {
-    Write-Host "提醒：models\onnx\ 尚未放入以下模型檔：$($missing -join ', ')" -ForegroundColor Yellow
-    Write-Host '請從發佈頁下載 4 顆 ONNX 檔放入 models\onnx\，或執行 scripts\download_models.py。' -ForegroundColor Yellow
+    Write-Host "偵測到缺少以下 ONNX 模型檔：$($missing -join ', ')" -ForegroundColor Yellow
+    Write-Host '正在自動從 Hugging Face (leon80148/dr-sight-lite-onnx) 下載模型權重（合計約 425 MB）...' -ForegroundColor Cyan
+    & $venvPython -X utf8 (Join-Path $PSScriptRoot 'scripts\download_models.py')
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host '自動下載未完成，請稍後手動執行 .venv\Scripts\python.exe scripts\download_models.py' -ForegroundColor Yellow
+    } else {
+        Write-Host '全部 4 顆 ONNX 模型下載完成！' -ForegroundColor Green
+    }
 } else {
     Write-Host '全部 4 顆 ONNX 模型已就緒！' -ForegroundColor Green
 }

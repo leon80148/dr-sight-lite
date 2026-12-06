@@ -1,4 +1,4 @@
-"""Download the 4 ONNX models into models/onnx/ from GitHub Releases or Hugging Face."""
+"""Download the 4 ONNX models into models/onnx/ from Hugging Face (default) or GitHub Releases."""
 import argparse
 import os
 import urllib.request
@@ -16,12 +16,12 @@ FILES = [
 def main():
     parser = argparse.ArgumentParser(description="Download Dr Sight Lite ONNX weights")
     parser.add_argument(
-        "--github",
-        default=os.environ.get("DR_SIGHT_GH_REPO", "leon80148/dr-sight-lite"),
-        help="GitHub repo (default: leon80148/dr-sight-lite)",
+        "--hf-repo",
+        default=os.environ.get("DR_SIGHT_HF_REPO", "leon80148/dr-sight-lite-onnx"),
+        help="Hugging Face model repo (default: leon80148/dr-sight-lite-onnx)",
     )
+    parser.add_argument("--github", default="", help="Optional GitHub repo fallback, e.g. leon80148/dr-sight-lite")
     parser.add_argument("--tag", default=os.environ.get("DR_SIGHT_RELEASE_TAG", "v1.0.0"), help="GitHub Release tag")
-    parser.add_argument("--hf-repo", default=os.environ.get("DR_SIGHT_HF_REPO", ""), help="Optional Hugging Face repo id")
     parser.add_argument("--dest", type=Path, default=Path(__file__).resolve().parents[1] / "models" / "onnx")
     args = parser.parse_args()
 
@@ -31,10 +31,10 @@ def main():
         if target.exists() and target.stat().st_size > 1000:
             print(f"[跳過] {name} 已存在")
             continue
-        if args.hf_repo:
-            url = f"https://huggingface.co/{args.hf_repo}/resolve/main/{name}"
-        else:
+        if args.github:
             url = f"https://github.com/{args.github}/releases/download/{args.tag}/{name}"
+        else:
+            url = f"https://huggingface.co/{args.hf_repo}/resolve/main/{name}"
         print(f"[下載] {url} -> {target}")
         urllib.request.urlretrieve(url, target)
     print("全部模型下載完成！")

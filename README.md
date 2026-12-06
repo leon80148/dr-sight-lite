@@ -17,12 +17,12 @@
 2. 雙擊執行安裝精靈（免系統管理員權限，自動安裝至個人程式資料夾並建立桌面捷徑）。
 3. 點擊桌面 **`Dr Sight Lite`** 捷徑即自動在背景啟動並開啟瀏覽器 <http://127.0.0.1:8765>（開始功能表亦提供「區網分享模式 LAN」與「停止 Dr Sight Lite」捷徑）。
 
-### 方式二：從原始碼一鍵安裝（Windows 開發／自訂環境）
+### 方式二：從 GitHub 原始碼一鍵安裝（自動從 Hugging Face 下載模型）
 1. 確認電腦已安裝 Python 3.10～3.12（或 `uv`）。
-2. 雙擊 **`install.bat`**（或於 PowerShell 執行 `.\install.ps1`）——僅安裝純 CPU 輕量套件（免裝 PyTorch 與 CUDA，約 1 分鐘完成）。
-3. 確認 4 顆 `.onnx` 模型檔位於 `models/onnx/`（可執行 `.venv\Scripts\python.exe scripts\download_models.py` 下載）。
-4. 雙擊 **`start.bat`**（或執行 `.\start.ps1`），瀏覽器將自動開啟 <http://127.0.0.1:8765>；停止服務執行 `.\stop.ps1`。
+2. 雙擊 **`install.bat`**（或於 PowerShell 執行 `.\install.ps1`）——會自動安裝純 CPU 輕量套件，並自動從 Hugging Face（[`leon80148/dr-sight-lite-onnx`](https://huggingface.co/leon80148/dr-sight-lite-onnx)）補齊 4 顆 ONNX 模型檔（免裝 PyTorch 與 CUDA）。
+3. 雙擊 **`start.bat`**（或執行 `.\start.ps1`），瀏覽器將自動開啟 <http://127.0.0.1:8765>；停止服務執行 `.\stop.ps1`。
 
+> 若要手動下載模型檔，可執行：`.venv\Scripts\python.exe scripts\download_models.py`
 > 若要自行重新編譯獨立 Windows 安裝檔（`Setup.exe`＋免安裝版 ZIP），在已安裝 Inno Setup 6 與 `uv` 的電腦執行 `.\build_installer.ps1` 即可。
 
 ### 方式三：跨平台 Python 安裝（Windows / macOS / Linux）
@@ -30,8 +30,23 @@
 python -m venv .venv
 # Windows: .venv\Scripts\activate  |  macOS/Linux: source .venv/bin/activate
 pip install -e .
+python scripts/download_models.py
 dr-sight-lite --open
 ```
+
+---
+
+## 模型檔案說明（託管於 Hugging Face）
+
+因 GitHub 一般程式碼倉庫有單檔 100 MB 上限，本專案的 4 顆預訓練 ONNX 模型權重（合計約 **425 MB**）統一託管於 Hugging Face：**[`https://huggingface.co/leon80148/dr-sight-lite-onnx`](https://huggingface.co/leon80148/dr-sight-lite-onnx)**（下載後皆放置於本機 `models/onnx/` 目錄；使用 Windows `Setup.exe` 安裝檔則已直接內含，免另外下載）：
+
+| 檔案名稱 | 大小 | 功能與架構 | 訓練資料來源 | 授權層級 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`lesions_seg.onnx`** | 131.6 MB | **四類 DR 病灶像素分割**（CWS / EX / HE / MA）<br>`UNet + SE-ResNeXt50`（1024×1024） | 上游開源權重（DDR、IDRiD、FGADR、Messidor、RETLES） | **MIT** |
+| **`anatomy_loc.onnx`** | 81.2 MB | **視神經盤與黃斑中心定位**（計算解剖位置與 DME 風險）<br>`ResNet34`（384×384） | IDRiD Localization | **CC BY 4.0** |
+| **`dr_grader.onnx`** | 106.2 MB | **DR 0–4 分級與可分級性評估**<br>`ConvNeXt-Tiny`（512×512） | APTOS 2019、Messidor-2、IDRiD、EyePACS | **僅限非商業研究與教育** |
+| **`multidisease.onnx`** | 106.2 MB | **非 DR 疾病線索與嚴重霧化／白內障攔截**<br>`ConvNeXt-Tiny`（384×384） | ODIR-5K、RFMiD、REFUGE | **僅限非商業研究與教育** |
+| **`manifest.json`** | < 5 KB | 記錄模型版本、各驗證集 AUC 指標與雙專科醫師盲測校準門檻 | 公開驗證統計與門檻參數（不含任何病患資料） | MIT |
 
 ---
 
