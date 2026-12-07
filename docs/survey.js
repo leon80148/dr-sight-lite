@@ -21,7 +21,22 @@ const lesions = {
   none: "未見上述病灶",
   uncertain: "無法判定",
 };
-const titles = ["選擇您的身分", "獨立判讀", "確認這份判讀", "已收到您的判讀"];
+const clues = {
+  G: "青光眼樣視盤",
+  A: "黃斑退化線索",
+  H: "高血壓性血管變化",
+  M: "高度近視眼底",
+  C: "介質混濁",
+  DME: "黃斑水腫風險",
+  none: "未見上述線索",
+  uncertain: "無法判定",
+};
+const titles = [
+  "選擇您的身分",
+  "獨立判讀",
+  "確認這份判讀",
+  "您的判讀與 AI 比對",
+];
 const storageKey = "dr-sight-study-b-v1";
 let state,
   caseIds,
@@ -41,6 +56,7 @@ function options(target, choices, name, type) {
 options("roles", roles, "role", "radio");
 options("grades", grades, "grade", "radio");
 options("lesions", lesions, "lesion", "checkbox");
+options("clues", clues, "clue", "checkbox");
 function save() {
   try {
     sessionStorage.setItem(storageKey, JSON.stringify(state));
@@ -52,6 +68,8 @@ function newQuestion() {
   state.submission = crypto.randomUUID();
   state.grade = "";
   state.lesions = [];
+  state.clues = [];
+  state.version = "B2";
   state.pending = false;
   state.receipt = null;
 }
@@ -64,6 +82,118 @@ function setRows(id, pairs) {
     return [dt, dd];
   });
   $(id).replaceChildren(...elements);
+}
+function describe(values, labels) {
+  return values.length ? values.map((key) => labels[key]).join("、") : "未填答";
+}
+function selectView(view) {
+  const original = view === "original";
+  const photo = $("fundus");
+  const review = $("feedback-image");
+  photo.hidden = !original;
+  review.hidden = original;
+  const id = state.order[state.index];
+  if (!original) {
+    review.alt =
+      view === "marked" ? "AI 病灶標註及解剖定位" : "疑似病灶局部原圖與疊圖";
+    review.src = new URL(
+      "feedback/" + id + "-" + view + ".jpg",
+      document.baseURI,
+    ).href;
+  }
+  $("original").href = original ? photo.src : review.src;
+  for (const button of $("image-tools").querySelectorAll("button"))
+    button.setAttribute("aria-pressed", String(button.dataset.view === view));
+}
+$("image-tools").addEventListener("click", (event) => {
+  if (event.target.dataset.view && state.step === 3)
+    selectView(event.target.dataset.view);
+});
+$("feedback-image").onerror = () => {
+  selectView("original");
+  $("message").textContent = "標註圖載入失敗，已切回原圖，可再試一次。";
+};
+function showFeedback() {
+  const ref = state.receipt.model_reference;
+  $("reader-grade").textContent = grades[state.grade];
+  $("model-grade").textContent = grades[ref.dr_grade];
+  const delta = Number(ref.dr_grade) - Number(state.grade);
+  $("grade-note").textContent = state.receipt.grade_agreement
+    ? "這一例，您與 AI 的 DR 分級一致。"
+    : Number.isFinite(delta)
+      ? "這一例，AI 分級比您的判讀" +
+        (delta > 0 ? "高 " : "低 ") +
+        Math.abs(delta) +
+        " 級。"
+      : "這一例，您與 AI 對影像能否分級有不同判斷。";
+  $("findings").hidden = !ref.lesion_counts;
+  if (ref.lesion_counts) {
+    const detected = Object.keys(ref.lesion_counts).filter(
+      (code) => ref.lesion_counts[code] > 0,
+    );
+    const modelLesions = detected
+      .map((code) => lesions[code] + "（" + ref.lesion_counts[code] + " 區）")
+      .join("、");
+    const rows = [
+      [
+        "四類病灶",
+        describe(state.lesions, lesions),
+        modelLesions || "未標出四類病灶",
+      ],
+      [
+        "其他線索",
+        describe(state.clues || [], clues),
+        ref.clues.map((code) => clues[code]).join("、") || "未觸發所列提示",
+      ],
+    ];
+    $("findings-body").replaceChildren(
+      ...rows.map(([topic, reader, model]) => {
+        const tr = document.createElement("tr");
+        const th = document.createElement("th");
+        th.scope = "row";
+        th.textContent = topic;
+        tr.append(th);
+        for (const value of [
+          reader,
+          ref.assessed ? model : "影像無法可靠評估",
+        ]) {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.append(td);
+        }
+        return tr;
+      }),
+    );
+    const extra = detected.filter((code) => !state.lesions.includes(code));
+    const readerOnly = state.lesions.filter(
+      (code) => code in ref.lesion_counts && !detected.includes(code),
+    );
+    $("look-again").textContent = !ref.assessed
+      ? (ref.clues.includes("C") ? "模型偵測到介質混濁線索。" : "") +
+        "AI 將這張影像列為無法分級，可回看原圖的清晰度與可見範圍。"
+      : extra.length
+        ? "AI 標出了" +
+          describe(extra, lesions) +
+          "，可切換到局部放大，檢視對應區域。"
+        : readerOnly.length
+          ? "您觀察到的" +
+            describe(readerOnly, lesions) +
+            "未被模型標出，可對照原圖再看一次。"
+          : detected.length
+            ? "可切換局部放大，對照您和模型都注意到的病灶。"
+            : "可對照原圖與標註圖，查看 AI 定位的視盤與黃斑位置。";
+    $("image-tools").hidden = !ref.assessed;
+    $("image-tools").querySelector('[data-view="detail"]').hidden =
+      !detected.length;
+  }
+  const count = state.index + 1,
+    total = state.order.length;
+  $("completion-label").textContent =
+    count === total
+      ? "已完成全部 " + total + " 例，感謝您的判讀。"
+      : "已完成 " + count + " / " + total + " 例，可在此結束或繼續下一例。";
+  $("case-progress").max = total;
+  $("case-progress").value = count;
 }
 function draw(focus = false) {
   const step = state.step;
@@ -79,7 +209,9 @@ function draw(focus = false) {
         ? input.value === state.role
         : input.name === "grade"
           ? input.value === state.grade
-          : state.lesions.includes(input.value);
+          : (input.name === "clue" ? state.clues : state.lesions).includes(
+              input.value,
+            );
   }
   $("consent").checked = state.consent;
   $("heading").textContent = titles[step];
@@ -91,6 +223,8 @@ function draw(focus = false) {
     $("fundus").src = url;
     $("original").href = url;
   }
+  $("image-tools").hidden = true;
+  selectView("original");
   $("case-label").textContent =
     "案例 " +
     String(caseIds.indexOf(id) + 1).padStart(2, "0") +
@@ -112,18 +246,10 @@ function draw(focus = false) {
       ["自述身分", roles[state.role]],
       ["DR 分級", grades[state.grade]],
       ["可見病灶", state.lesions.map((x) => lesions[x]).join("、")],
+      ["其他影像線索", describe(state.clues, clues)],
     ]);
   if (step === 3) {
-    setRows("comparison", [
-      ["您的分級", grades[state.grade]],
-      ["AI 模型分級", grades[state.receipt.model_reference.dr_grade]],
-      [
-        "比對結果",
-        state.receipt.grade_agreement ? "兩者分級一致" : "兩者分級不同",
-      ],
-    ]);
-    $("message").textContent =
-      "本次已完成 " + (state.index + 1) + " 例，可在此結束。";
+    showFeedback();
   }
   if (focus) $("heading").focus({ preventScroll: false });
   save();
@@ -141,17 +267,18 @@ $("form").addEventListener("change", (event) => {
   if (el.name === "role") state.role = el.value;
   if (el.id === "consent") state.consent = el.checked;
   if (el.name === "grade") state.grade = el.value;
-  if (el.name === "lesion") {
+  if (el.name === "lesion" || el.name === "clue") {
+    const group = el.name === "lesion" ? "lesions" : "clues";
     const exclusive = ["none", "uncertain"];
     if (el.checked)
-      for (const box of $("lesions").querySelectorAll("input")) {
+      for (const box of $(group).querySelectorAll("input")) {
         if (
           box !== el &&
           (exclusive.includes(el.value) || exclusive.includes(box.value))
         )
           box.checked = false;
       }
-    state.lesions = [...$("lesions").querySelectorAll(":checked")].map(
+    state[group] = [...$(group).querySelectorAll(":checked")].map(
       (box) => box.value,
     );
     $("message").textContent = "";
@@ -192,7 +319,8 @@ $("form").onsubmit = async (event) => {
           case_id: state.order[state.index],
           submission_id: state.submission,
           reader_id: state.reader,
-          survey_version: "B1",
+          survey_version: state.version,
+          ...(state.version === "B2" ? { clues: state.clues } : {}),
           role: state.role,
           consent: state.consent,
           dr_grade: state.grade,
@@ -223,6 +351,7 @@ $("form").onsubmit = async (event) => {
     state.step = 1;
   } else state.step++;
   draw(true);
+  if (state.step === 1) $("fundus").scrollIntoView({ block: "start" });
 };
 async function init() {
   $("next").disabled = true;
@@ -239,6 +368,12 @@ async function init() {
     state = JSON.parse(sessionStorage.getItem(storageKey));
   } catch {
     state = null;
+  }
+  if (state?.order?.every((id) => caseIds.includes(id))) {
+    const added = caseIds.filter((id) => !state.order.includes(id));
+    state.order.push(...added);
+    state.clues ??= [];
+    state.version ??= state.pending ? "B1" : "B2";
   }
   if (
     !state ||

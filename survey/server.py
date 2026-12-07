@@ -13,7 +13,7 @@ from uuid import UUID
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "docs"
@@ -25,13 +25,20 @@ class Answer(BaseModel):
     submission_id: UUID
     reader_id: UUID
     case_id: str = Field(pattern=r"^B-[a-f0-9]{8}$")
-    survey_version: Literal["B1"]
+    survey_version: Literal["B1", "B2"]
     consent: Literal[True]
     role: Literal["intern", "physician", "specialist", "ophthalmologist"]
     dr_grade: Literal["0", "1", "2", "3", "4", "ungradable"]
     lesions: list[Literal["MA", "HE", "EX", "CWS", "none", "uncertain"]] = Field(min_length=1, max_length=4)
+    clues: list[Literal["G", "A", "H", "M", "C", "DME", "none", "uncertain"]] = Field(default_factory=list, max_length=6)
 
-    @field_validator("lesions")
+    @model_validator(mode="after")
+    def check_version(self):
+        if ("clues" in self.model_fields_set) != (self.survey_version == "B2"):
+            raise ValueError("題組版本與疾病線索欄位不符")
+        return self
+
+    @field_validator("lesions", "clues")
     @classmethod
     def validate_lesions(cls, values):
         if len(values) != len(set(values)) or (len(values) > 1 and {"none", "uncertain"}.intersection(values)):
@@ -81,7 +88,7 @@ def write_json_copy(directory, record):
 
 @app.post("/responses")
 def submit(answer: Answer):
-    fields = answer.model_dump(mode="json")
+    fields = answer.model_dump(mode="json", exclude_unset=True)
     key = fields["submission_id"]
     reference = REFERENCES.get(answer.case_id)
     if reference is None:

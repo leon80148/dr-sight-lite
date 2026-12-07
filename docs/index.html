@@ -8,8 +8,8 @@
       name="description"
       content="參與 Dr Sight Lite 眼底影像研究，獨立判讀真實眼底案例，比對糖尿病視網膜病變分級。"
     />
-    <link rel="stylesheet" href="survey.css" />
-    <script type="module" src="survey.js"></script>
+    <link rel="stylesheet" href="survey.css?v=B2" />
+    <script type="module" src="survey.js?v=B2"></script>
   </head>
   <body>
     <header>
@@ -26,17 +26,23 @@
     <main>
       <h1>眼底影像判讀研究</h1>
       <p class="intro">
-        從一張眼底照片開始，留下您的獨立判讀，再與 AI 分級比對。
+        從一張眼底照片開始，留下您的判讀，再對照 AI 標記的病灶與疾病線索。
       </p>
       <div class="workspace">
         <figure>
           <div class="viewer">
             <img id="fundus" alt="本題去識別化眼底影像" />
+            <img id="feedback-image" hidden alt="" />
           </div>
           <figcaption>
             <span id="case-label">載入案例中…</span
             ><a id="original" target="_blank" rel="noopener">開啟大圖 ↗</a>
           </figcaption>
+          <div id="image-tools" hidden role="group" aria-label="選擇回顧影像">
+            <button type="button" data-view="original">原圖</button>
+            <button type="button" data-view="marked">AI 標註</button>
+            <button type="button" data-view="detail">局部放大</button>
+          </div>
         </figure>
         <section class="panel" aria-labelledby="heading">
           <div class="panel-head">
@@ -65,15 +71,50 @@
                 <legend>可見病灶 <small>可複選</small></legend>
                 <div id="lesions" class="grid"></div>
               </fieldset>
+              <fieldset>
+                <legend>其他影像線索 <small>選填，可複選</small></legend>
+                <div id="clues" class="grid"></div>
+              </fieldset>
             </div>
             <div id="review" hidden>
-              <p class="note">送出後即可查看模型分級。</p>
+              <p class="note">
+                送出後即可查看 AI 分級、病灶標註與其他影像線索。
+              </p>
               <dl id="summary"></dl>
             </div>
             <div id="receipt" hidden>
-              <p class="note">感謝您留下這份獨立判讀。</p>
-              <dl id="comparison"></dl>
-              <p class="note">模型分級僅供研究比對，個別病例仍需臨床覆核。</p>
+              <div id="comparison" class="grade-pair">
+                <div>
+                  <span>您的 DR 分級</span><strong id="reader-grade"></strong>
+                </div>
+                <div>
+                  <span>AI 的 DR 分級</span><strong id="model-grade"></strong>
+                </div>
+              </div>
+              <p id="grade-note"></p>
+              <div id="findings" hidden>
+                <table>
+                  <caption>
+                    影像觀察比對
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">觀察項目</th>
+                      <th scope="col">您的判讀</th>
+                      <th scope="col">AI 提示</th>
+                    </tr>
+                  </thead>
+                  <tbody id="findings-body"></tbody>
+                </table>
+                <p class="note" id="look-again"></p>
+              </div>
+              <p class="note">AI 提示僅供研究比對，仍需醫師覆核。</p>
+              <label
+                class="completion"
+                for="case-progress"
+                id="completion-label"
+              ></label>
+              <progress id="case-progress"></progress>
             </div>
             <p id="message" role="status" aria-live="polite"></p>
             <div class="actions">

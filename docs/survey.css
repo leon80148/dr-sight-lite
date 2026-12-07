@@ -294,3 +294,96 @@ input:focus-visible {
     padding: 10px 16px;
   }
 }
+#image-tools {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  background: #242834;
+  border-top: 1px solid #414452;
+}
+#image-tools button {
+  padding: 7px 15px;
+  background: transparent;
+  color: #eef0fd;
+  min-height: 40px;
+  border: 1px solid transparent;
+}
+#image-tools button[aria-pressed="true"] {
+  background: #eeedff;
+  color: #292571;
+}
+#image-tools button:hover {
+  border-color: #9293af;
+}
+.grade-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.grade-pair div {
+  padding: 16px;
+  background: #f4f5f8;
+  border-radius: 8px;
+}
+.grade-pair div + div {
+  background: #f1f0fb;
+  color: #322d83;
+}
+.grade-pair span,
+.grade-pair strong {
+  display: block;
+}
+.grade-pair span {
+  font-size: 0.9rem;
+}
+.grade-pair strong {
+  margin-top: 6px;
+  font-size: clamp(1.08rem, 1.4vw, 1.45rem);
+}
+#grade-note {
+  font-weight: 650;
+  margin: 14px 0 24px;
+}
+#findings table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  line-height: 1.55;
+}
+#findings caption {
+  text-align: left;
+  font-weight: 700;
+  font-size: 1.15rem;
+  margin-bottom: 12px;
+}
+#findings th,
+#findings td {
+  border-bottom: 1px solid #dee0e9;
+  vertical-align: top;
+  padding: 8px 6px;
+}
+#findings thead {
+  color: var(--quiet);
+  background: #f6f7fa;
+  font-size: 0.9rem;
+}
+#findings tbody th {
+  width: 22%;
+}
+#look-again {
+  border-left: 3px solid #a6a2dc;
+  padding-left: 12px;
+  color: #393654;
+}
+.completion {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  color: var(--quiet);
+}
+#case-progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--indigo);
+}
