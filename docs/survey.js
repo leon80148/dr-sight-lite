@@ -47,7 +47,7 @@ let state,
 function options(target, choices, name, type) {
   for (const [value, text] of Object.entries(choices)) {
     const input = document.createElement("input");
-    Object.assign(input, { type, name, value, required: type === "radio" });
+    Object.assign(input, { type, name, value, disabled: true, required: type === "radio" });
     const label = document.createElement("label");
     label.className = "choice";
     label.append(input, text);
