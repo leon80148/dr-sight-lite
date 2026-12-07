@@ -1,0 +1,89 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>眼底影像判讀研究 · Dr Sight Lite</title>
+    <meta
+      name="description"
+      content="參與 Dr Sight Lite 眼底影像研究，獨立判讀真實眼底案例，比對糖尿病視網膜病變分級。"
+    />
+    <link rel="stylesheet" href="survey.css" />
+    <script type="module" src="survey.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <span class="brand"
+          ><svg aria-hidden="true" viewBox="0 0 32 24">
+            <path d="M2 12Q16 -7 30 12Q16 31 2 12Z" />
+            <circle cx="16" cy="12" r="4" />
+          </svg>
+          Dr Sight Lite</span
+        ><span>研究問卷</span>
+      </div>
+    </header>
+    <main>
+      <h1>眼底影像判讀研究</h1>
+      <p class="intro">
+        從一張眼底照片開始，留下您的獨立判讀，再與 AI 分級比對。
+      </p>
+      <div class="workspace">
+        <figure>
+          <div class="viewer">
+            <img id="fundus" alt="本題去識別化眼底影像" />
+          </div>
+          <figcaption>
+            <span id="case-label">載入案例中…</span
+            ><a id="original" target="_blank" rel="noopener">開啟大圖 ↗</a>
+          </figcaption>
+        </figure>
+        <section class="panel" aria-labelledby="heading">
+          <div class="panel-head">
+            <h2 id="heading" tabindex="-1">選擇您的身分</h2>
+            <span id="progress">1 / 3</span>
+          </div>
+          <form id="form">
+            <div id="identity">
+              <fieldset>
+                <legend class="sr">自述專業身分</legend>
+                <div id="roles" class="choices"></div>
+              </fieldset>
+              <label class="consent"
+                ><input id="consent" type="checkbox" required /><span
+                  >我同意提供自述身分與判讀結果，供 Dr Sight Lite
+                  進行非商業模型訓練及研究評估。問卷不蒐集姓名或聯絡資料。</span
+                ></label
+              >
+            </div>
+            <div id="reading" hidden>
+              <fieldset>
+                <legend>糖尿病視網膜病變分級</legend>
+                <div id="grades" class="grid"></div>
+              </fieldset>
+              <fieldset>
+                <legend>可見病灶 <small>可複選</small></legend>
+                <div id="lesions" class="grid"></div>
+              </fieldset>
+            </div>
+            <div id="review" hidden>
+              <p class="note">送出後即可查看模型分級。</p>
+              <dl id="summary"></dl>
+            </div>
+            <div id="receipt" hidden>
+              <p class="note">感謝您留下這份獨立判讀。</p>
+              <dl id="comparison"></dl>
+              <p class="note">模型分級僅供研究比對，個別病例仍需臨床覆核。</p>
+            </div>
+            <p id="message" role="status" aria-live="polite"></p>
+            <div class="actions">
+              <button id="back" type="button" class="secondary" hidden>
+                上一步</button
+              ><button id="next" type="submit">下一步</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

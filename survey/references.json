@@ -1,0 +1,62 @@
+{
+  "B-9684ae9f": {
+    "dr_grade": "4",
+    "image_sha256": "9684ae9faed4640d6e7a616cabc8ad48d381e7093caf8c41298a4b73c6d69214",
+    "model_version": "onnx-suite-v2.2-dual-doc-calibrated"
+  },
+  "B-454d1f47": {
+    "dr_grade": "0",
+    "image_sha256": "454d1f478f6f4d111e0fa5c9928f034e43c845ab81bc9206bda606058aeb4c6a",
+    "model_version": "onnx-suite-v2.2-dual-doc-calibrated"
+  },
+  "B-fecaefbf": {
+    "dr_grade": "ungradable",
+    "image_sha256": "fecaefbf16aa23eac3de5a9d9dd8eac80cb643a6fa85c56f094db6de077867b0",
+    "model_version": "onnx-suite-v2.2-dual-doc-calibrated"
+  },
+  "B-1293b03f": {
+    "dr_grade": "0",
+    "image_sha256": "1293b03fb4d3a62c4897d18cc43837a5b424aff39e9bc7bc11a6b79d5c63ddaf",
+    "model_version": "onnx-suite-v2.2-dual-doc-calibrated"
+  },
+  "B-c7edee7e": {
+    "dr_grade": "0",
+    "image_sha256": "c7edee7e96aae28d2f2b5e64735b8d16363c5b06e5e95cf3b9d0e5d8c071ea16",
+    "model_version": "onnx-suite-v2.2-dual-doc-calibrated"
+  },
+  "B-3d6239b8": {
+    "dr_grade": "1",
+    "image_sha256": "3d6239b80fffea9963016c54a9b5e8391b5ae45b3a41b8e6a516c61a793a6d03",
+    "model_version": "onnx-suite-v2.2-dual-doc-calibrated"
+  },
+  "B-ab982217": {
+    "dr_grade": "4",
+    "image_sha256": "ab982217c6f29549f8b7e95d126ff3aefe87ac0d50455fed911321cf9d944fd4",
+    "model_version": "onnx-suite-v2.2-dual-doc-calibrated"
+  },
+  "B-49100aed": {
+    "dr_grade": "1",
+    "image_sha256": "49100aed69415efaa563cf51b0b82e617bce5251f5a080c7dbeca57f762d023f",
+    "model_version": "onnx-suite-v2.2-dual-doc-calibrated"
+  },
+  "B-0aeb9069": {
+    "dr_grade": "2",
+    "image_sha256": "0aeb9069f0630bea6f28057800c75c403a02a7f63d032b94d933ea8b8faad12e",
+    "model_version": "onnx-suite-v2.2-dual-doc-calibrated"
+  },
+  "B-56376d2f": {
+    "dr_grade": "2",
+    "image_sha256": "56376d2ffee927317b2a2fe380bd15983d544e07f52b895f12a083d0fea074d6",
+    "model_version": "onnx-suite-v2.2-dual-doc-calibrated"
+  },
+  "B-9582b361": {
+    "dr_grade": "0",
+    "image_sha256": "9582b361b3c81bcea62fd10809b658598c9f2334155ee4b5e536f6e84d4e1176",
+    "model_version": "onnx-suite-v2.2-dual-doc-calibrated"
+  },
+  "B-370d592e": {
+    "dr_grade": "2",
+    "image_sha256": "370d592e43d3d2aa2199e82ed455092122d30f775b140f06dec0f2daedfae90f",
+    "model_version": "onnx-suite-v2.2-dual-doc-calibrated"
+  }
+}
