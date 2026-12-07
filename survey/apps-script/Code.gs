@@ -1,6 +1,6 @@
 // Deploy as owner, accessible to anyone. Only the owner receives Drive permissions.
 function doGet() {
-  return jsonReply({study:"Dr Sight Lite B2", status:"ready"});
+  return jsonReply({study:"Dr Sight Lite B2", exit_version:1, status:"ready"});
 }
 
 function jsonReply(data) {
@@ -20,6 +20,7 @@ function responseFolder() {
 function parseAnswer(e) {
   if (!e || !e.postData || e.postData.length > 3072) throw Error("invalid");
   const a = JSON.parse(e.postData.contents);
+  if (a.kind === "exit_v1") return parseExit(a);
   const keys = ["case_id","consent","dr_grade","lesions","reader_id","role","submission_id","survey_version"];
   const expanded = a.survey_version === "B2";
   if (expanded) keys.splice(1,0,"clues");
@@ -41,6 +42,57 @@ function parseAnswer(e) {
   return a;
 }
 
+function parseExit(a) {
+  const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+  const fields = ["kind","submission_id","reader_id","last_submission_id","formal_consent","experience"];
+  if (typeof a.formal_consent !== "boolean" ||
+      ![a.submission_id,a.reader_id,a.last_submission_id].every(x => typeof x === "string" && uuid.test(x))) throw Error("invalid");
+  if (a.formal_consent) {
+    fields.push("contact");
+    const limits = {name:80,workplace:160,position:100,email:254};
+    if (Object.keys(a.contact).sort().join() !== Object.keys(limits).sort().join()) throw Error("invalid");
+    for (const key of Object.keys(limits)) {
+      if (typeof a.contact[key] !== "string") throw Error("invalid");
+      a.contact[key] = a.contact[key].trim();
+      if (!a.contact[key] || a.contact[key].length > limits[key]) throw Error("invalid");
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.contact.email)) throw Error("invalid");
+  }
+  if (Object.keys(a).sort().join() !== fields.sort().join() ||
+      Object.keys(a.experience).sort().join() !== "agreement,overcall,undercall,usefulness" ||
+      !["","unsure","none","little","moderate","useful","very_useful"].includes(a.experience.usefulness) ||
+      !["agreement","overcall","undercall"].every(k => ["","unsure","never","rarely","sometimes","often","always"].includes(a.experience[k]))) throw Error("invalid");
+  return a;
+}
+
+// Only called with validated UUID-derived names.
+function readRecord(folder, name) {
+  const files = Drive.Files.list({q:"'" + folder + "' in parents and trashed=false and name='" + name + "'",fields:"files(id)",pageSize:1}).files || [];
+  if (!files.length) return null;
+  const media = Drive.Files.get(files[0].id,{alt:"media"});
+  if (typeof media === "string") return JSON.parse(media);
+  if (typeof media.getContentText === "function") return JSON.parse(media.getContentText());
+  if (typeof media.getDataAsString === "function") return JSON.parse(media.getDataAsString("UTF-8"));
+  return media;
+}
+
+function createRecord(folder, name, record) {
+  Drive.Files.create({name:name,parents:[folder],mimeType:"application/json"}, Utilities.newBlob(JSON.stringify(record,null,2),"application/json",name));
+}
+
+function saveExit(folder, a) {
+  const last = readRecord(folder, a.last_submission_id + ".json");
+  if (!last || last.reader_id !== a.reader_id) return jsonReply({error:"invalid_receipt"});
+  const name = "exit-" + a.reader_id + ".json";
+  let record = readRecord(folder,name);
+  if (!record) {
+    record = Object.assign({},a,{submitted_at:new Date().toISOString(),data_use:a.formal_consent ? "formal" : "reference"});
+    createRecord(folder,name,record);
+  }
+  if (record.submission_id !== a.submission_id) return jsonReply({error:"already_closed"});
+  return jsonReply({submission_id:record.submission_id,data_use:record.data_use});
+}
+
 function doPost(e) {
   let a;
   try { a = parseAnswer(e); } catch (_) { return jsonReply({error:"invalid_answer"}); }
@@ -48,21 +100,16 @@ function doPost(e) {
   if (!lock.tryLock(15000)) return jsonReply({error:"retry"});
   try {
     const folder = responseFolder();
+    if (a.kind === "exit_v1") return saveExit(folder,a);
     const name = a.submission_id + ".json";
-    const existing = Drive.Files.list({q:"'" + folder + "' in parents and trashed=false and name='" + name + "'",fields:"files(id)",pageSize:1}).files || [];
-    let record;
-    if (existing.length) {
-      const media = Drive.Files.get(existing[0].id,{alt:"media"});
-      if (typeof media === "string") record = JSON.parse(media);
-      else if (typeof media.getContentText === "function") record = JSON.parse(media.getContentText());
-      else if (typeof media.getDataAsString === "function") record = JSON.parse(media.getDataAsString("UTF-8"));
-      else record = media;
+    let record = readRecord(folder,name);
+    if (record) {
       if (Object.keys(a).some(k => JSON.stringify(a[k]) !== JSON.stringify(record[k]))) return jsonReply({error:"conflict"});
     } else {
       const ref = REFERENCES[a.case_id];
       record = Object.assign({}, a, {submitted_at:new Date().toISOString(), image_sha256:ref.image_sha256,
         model_reference:ref, grade_agreement:a.dr_grade === ref.dr_grade});
-      Drive.Files.create({name:name,parents:[folder],mimeType:"application/json"}, Utilities.newBlob(JSON.stringify(record,null,2),"application/json",name));
+      createRecord(folder,name,record);
     }
     return jsonReply({submission_id:record.submission_id, model_reference:record.model_reference, grade_agreement:record.grade_agreement});
   } finally { lock.releaseLock(); }

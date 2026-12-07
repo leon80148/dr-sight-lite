@@ -8,8 +8,8 @@
       name="description"
       content="參與 Dr Sight Lite 眼底影像研究，獨立判讀真實眼底案例，比對糖尿病視網膜病變分級。"
     />
-    <link rel="stylesheet" href="survey.css?v=B2" />
-    <script type="module" src="survey.js?v=B2"></script>
+    <link rel="stylesheet" href="survey.css?v=B2-exit1" />
+    <script type="module" src="survey.js?v=B2-exit1"></script>
   </head>
   <body>
     <header>
@@ -57,8 +57,7 @@
               </fieldset>
               <label class="consent"
                 ><input id="consent" type="checkbox" required /><span
-                  >我同意提供自述身分與判讀結果，供 Dr Sight Lite
-                  進行非商業模型訓練及研究評估。問卷不蒐集姓名或聯絡資料。</span
+                  >我同意提供自述身分與判讀結果供本專案研究參考。結束時可另行選擇具名提供資料，並同意將本次判讀納入非商業模型優化。</span
                 ></label
               >
             </div>
@@ -118,6 +117,9 @@
             </div>
             <p id="message" role="status" aria-live="polite"></p>
             <div class="actions">
+              <button id="finish-study" type="button" class="secondary" hidden>
+                結束並填寫回饋
+              </button>
               <button id="back" type="button" class="secondary" hidden>
                 上一步</button
               ><button id="next" type="submit">下一步</button>
@@ -125,6 +127,76 @@
           </form>
         </section>
       </div>
+      <section
+        id="exit-panel"
+        class="panel exit-panel"
+        hidden
+        aria-labelledby="exit-heading"
+      >
+        <h2 id="exit-heading" tabindex="-1">這次的 AI 判讀對您有幫助嗎？</h2>
+        <p id="exit-intro" class="note"></p>
+        <form id="exit-form" autocomplete="off">
+          <fieldset>
+            <legend>使用經驗 <small>選填</small></legend>
+            <div id="experience"></div>
+          </fieldset>
+          <fieldset>
+            <legend>您希望如何使用本次判讀？</legend>
+            <label class="choice"
+              ><input
+                type="radio"
+                name="participation"
+                value="reference"
+                checked
+              />僅供研究參考，不提供個人資料</label
+            >
+            <label class="choice"
+              ><input
+                type="radio"
+                name="participation"
+                value="formal"
+              />願意具名參與正式優化</label
+            >
+          </fieldset>
+          <fieldset id="contact-fields" hidden disabled>
+            <legend>具名參與資料</legend>
+            <p class="note">
+              這四項資料供研究團隊識別貢獻者及聯繫研究事宜，保存在私人收件資料夾，與病例判讀分開儲存。
+            </p>
+            <label>姓名<input name="name" required maxlength="80" /></label>
+            <label
+              >工作機構<input name="workplace" required maxlength="160"
+            /></label>
+            <label
+              >職稱或級職<input
+                name="position"
+                required
+                maxlength="100"
+                placeholder="例如：住院醫師、主治醫師"
+            /></label>
+            <label
+              >電子郵件<input
+                name="email"
+                type="email"
+                required
+                maxlength="254"
+            /></label>
+            <label class="consent"
+              ><input
+                name="opt_in"
+                type="checkbox"
+                required
+              />我同意研究團隊保存上述資料，並將我本次提交的判讀與回饋納入非商業模型優化。</label
+            >
+          </fieldset>
+          <p id="exit-status" aria-live="polite" role="status"></p>
+          <div class="actions">
+            <button type="button" class="secondary" id="exit-back">
+              返回病例</button
+            ><button type="submit" id="exit-submit">送出結束問卷</button>
+          </div>
+        </form>
+      </section>
     </main>
   </body>
 </html>

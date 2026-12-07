@@ -1,4 +1,5 @@
 ﻿const $ = (id) => document.getElementById(id);
+import { setupExitSurvey } from "./exit-survey.js?v=1";
 const roles = {
   intern: "實習醫師",
   physician: "醫師",
@@ -194,9 +195,11 @@ function showFeedback() {
       : "已完成 " + count + " / " + total + " 例，可在此結束或繼續下一例。";
   $("case-progress").max = total;
   $("case-progress").value = count;
+  $("finish-study").hidden = false;
 }
 function draw(focus = false) {
   const step = state.step;
+  $("finish-study").hidden = true;
   const sections = ["identity", "reading", "review", "receipt"];
   sections.forEach((id, index) => {
     $(id).hidden = index !== step;
@@ -251,9 +254,11 @@ function draw(focus = false) {
   if (step === 3) {
     showFeedback();
   }
+  showExit();
   if (focus) $("heading").focus({ preventScroll: false });
   save();
 }
+const showExit = setupExitSurvey(() => state, () => api, save);
 $("fundus").onload = () => {
   imageReady = true;
   $("next").disabled = busy;

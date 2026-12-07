@@ -387,3 +387,39 @@ input:focus-visible {
   height: 8px;
   accent-color: var(--indigo);
 }
+.exit-panel {
+  max-width: 720px;
+  margin: 32px auto;
+}
+.exit-panel fieldset {
+  margin: 26px 0;
+}
+.exit-panel legend {
+  font-size: 1.15rem;
+}
+#experience label,
+#contact-fields label:not(.consent) {
+  display: grid;
+  gap: 7px;
+  margin-top: 16px;
+}
+.exit-panel select,
+#contact-fields input:not([type="checkbox"]) {
+  font: inherit;
+  color: inherit;
+  background: white;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 9px 12px;
+}
+.exit-panel .choice + .choice {
+  margin-top: 8px;
+}
+.exit-panel .consent {
+  margin-top: 18px;
+}
+.exit-panel select:focus-visible {
+  outline: 3px solid #7370db;
+}
